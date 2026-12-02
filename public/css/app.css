@@ -652,3 +652,21 @@ select.photo-every { width: auto; min-height: 30px; padding-top: 2px; padding-bo
   .blk[data-t="image"] img, .draw img { max-width: 100%; }
   a[href] { color: inherit; text-decoration: underline; }
 }
+
+/* ---------- Saving as PDF (js/export.js): the page is drawn from a copy laid out like a sheet ---------- */
+html.exporting .sidebar, html.exporting .scrim, html.exporting .tabstrip, html.exporting .topbar, html.exporting .kbar, html.exporting .fbar, html.exporting .bubble,
+html.exporting .pop, html.exporting .slash, html.exporting .gutter, html.exporting .blk-more, html.exporting .page-ctl, html.exporting .page-tail, html.exporting .drop-line,
+html.exporting .tbl-bar, html.exporting .cover-change, html.exporting .img-grip, html.exporting .draw-grip, html.exporting .importHere, html.exporting .photo-input,
+html.exporting .pdf-input, html.exporting .draw-bar, html.exporting .pdf-bar, html.exporting .pdf-pager, html.exporting .pdf-foot, html.exporting .side-add,
+html.exporting .note-del, html.exporting .pdf-zoom, html.exporting .exp-busy, html.exporting .toast { display: none !important; }
+html.exporting .content::before, html.exporting .blk::before { content: none !important; }
+html.exporting, html.exporting body, html.exporting .main, html.exporting .scroll { height: auto !important; overflow: visible !important; display: block !important; position: static !important; }
+html.exporting .app { display: block !important; height: auto !important; width: 700px !important; }
+html.exporting .scroll { padding: 0 !important; }
+html.exporting .page, html.exporting .page-inner, html.exporting .page-body { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+html.exporting *, html.exporting *::before, html.exporting *::after { transition: none !important; animation: none !important; }
+html.exporting .tbl-wrap { overflow: visible; }
+.exp-busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, .35); }
+.exp-card { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 20px 26px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); }
+.exp-actions { display: flex; flex-direction: column; gap: 8px; }
+.exp-actions .btn { display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }

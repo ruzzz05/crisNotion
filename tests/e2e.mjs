@@ -1152,6 +1152,29 @@ await section('print to PDF', async () => {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 });
 
+await section('save as PDF file', async () => {
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, hasTouch: true, isMobile: true }); // as on an iPhone
+  await page.evaluate(() => { document.querySelector('.scroll').scrollTop = 0; });
+  const b64 = await page.evaluate(async () => {
+    const m = await import('./js/export.js');
+    const blob = await m.renderPdf('Prueba');
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode(...buf.subarray(i, i + 8192));
+    return btoa(s);
+  });
+  const bytes = Buffer.from(b64, 'base64');
+  writeFileSync(join(OUT, 'exportado.pdf'), bytes);
+  const txt = bytes.toString('latin1');
+  check(txt.startsWith('%PDF-1.4') && txt.trimEnd().endsWith('%%EOF'), 'a PDF file is produced: ' + bytes.length + ' bytes');
+  const sheets = Number(/\/Count (\d+)/.exec(txt)?.[1] || 0);
+  check(sheets >= 1, 'it has sheets: ' + sheets);
+  check(!!(await page.$('.scroll')) && !(await page.evaluate(() => document.documentElement.classList.contains('exporting'))), 'the page on screen is left untouched');
+  await page.evaluate(() => { import('./js/export.js').then(m => m.exportPdf('Tema 1: Células')); });
+  await page.waitForSelector('.modal[aria-label="PDF listo"]', { timeout: 60000 });
+  check((await text('.modal')).includes('Tema 1 Células.pdf') && await count('.modal a[download]') === 1, 'the finished PDF is offered to download or share');
+  await page.evaluate(() => document.querySelector('.modal-close').click());
+});
+
 await section('tables', async () => {
   await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 2, hasTouch: false, isMobile: false });
   await page.click('.page-tail'); await sleep(80);

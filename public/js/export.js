@@ -1,0 +1,84 @@
+// Saves the page on screen as a PDF file without the browser's print dialog (which on iPhone and iPad hides the file behind a pinch gesture).
+// The page is drawn with html2canvas in slices (one per sheet, cut between blocks), the slices become JPEG sheets of a PDF (pdfwrite.js),
+// and the finished file goes out through the share sheet ("Guardar en Archivos", AirDrop, Mail…), a plain link, or a download.
+import { h, icon, modal } from './ui.js';
+import { printTitle } from './util.js';
+import { breaks, buildPdf } from './pdfwrite.js';
+
+const WIDTH = 700;          // layout width in css px: the text comes out around 12 pt on the sheet
+const SCALE = 2;            // pixels per css px of each slice (keeps one slice well inside iOS canvas limits)
+const SHEET = [595.28, 841.89]; // A4 in points
+const MARGIN = 40;
+
+const rgb = c => {
+  const m = /rgba?\(([^)]+)\)/.exec(c || '');
+  if (!m) return null;
+  const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+  return a < 0.5 ? null : [r / 255, g / 255, b / 255];
+};
+
+/** Draws the open page and returns its PDF as a Blob. `progress(done, total)` is called after each sheet. */
+export async function renderPdf(title, progress = () => {}) {
+  const el = document.querySelector('.scroll');
+  if (!el) throw new Error('no page');
+  const { default: html2canvas } = await import('../vendor/html2canvas/html2canvas-pro.esm.js');
+  let info = null;
+  // The drawing happens on a copy of the page laid out like a sheet: no side bar, no toolbars, light colours, fixed width.
+  const prepare = doc => {
+    doc.documentElement.classList.add('exporting');
+    doc.documentElement.dataset.theme = 'white';
+    const sc = doc.querySelector('.scroll'), r = sc.getBoundingClientRect(), win = doc.defaultView;
+    const boxes = [...sc.querySelectorAll('.blocks > .blk')].map(b => b.getBoundingClientRect());
+    const heads = [...sc.querySelectorAll('.page-head, .page-cover')].map(b => b.getBoundingClientRect().bottom - r.top);
+    // A cut may fall at the bottom of a block, but never through a block (columns put blocks side by side).
+    const ends = [...boxes.map(b => b.bottom - r.top), ...heads].filter(y => !boxes.some(b => y > b.top - r.top + 1 && y < b.bottom - r.top - 1));
+    info = { left: r.left + win.pageXOffset, top: r.top + win.pageYOffset, width: r.width, height: Math.max(r.height, sc.scrollHeight), ends, bg: rgb(win.getComputedStyle(sc).backgroundColor) };
+  };
+  const base = { useCORS: true, logging: false, backgroundColor: '#ffffff', windowWidth: 1000, windowHeight: 1400, imageTimeout: 15000, onclone: prepare };
+  await html2canvas(el, { ...base, scale: 0.05 }); // a tiny first pass only measures the laid-out copy
+  if (!info || !info.width) throw new Error('no layout');
+  const pt = (SHEET[0] - 2 * MARGIN) / info.width;               // points per css px
+  const cuts = breaks(info.height, (SHEET[1] - 2 * MARGIN) / pt, info.ends);
+  const pages = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const y0 = cuts[i], y1 = cuts[i + 1];
+    const canvas = await html2canvas(el, { ...base, scale: SCALE, x: info.left, y: info.top + y0, width: info.width, height: y1 - y0 });
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+    pages.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), pxW: canvas.width, pxH: canvas.height, x: MARGIN, y: MARGIN, w: info.width * pt, h: (y1 - y0) * pt });
+    canvas.width = canvas.height = 0; // lets the browser free the picture's memory at once
+    progress(i + 1, cuts.length - 1);
+  }
+  return new Blob([buildPdf(pages, { width: SHEET[0], height: SHEET[1], bg: info.bg, title })], { type: 'application/pdf' });
+}
+
+/** Menu action: builds the PDF and offers to share, open or download it. */
+export async function exportPdf(title) {
+  const name = printTitle(title) + '.pdf';
+  const busy = h('div', { class: 'exp-busy', role: 'status' }, h('div', { class: 'exp-card' }, h('strong', null, 'Preparando el PDF…'), h('span', { class: 'exp-n muted' }, 'Puede tardar unos segundos')));
+  document.body.append(busy);
+  const n = busy.querySelector('.exp-n');
+  let blob;
+  try {
+    blob = await renderPdf(title, (d, t) => { n.textContent = `Hoja ${d} de ${t}`; });
+  } catch (e) {
+    console.error(e);
+    busy.remove();
+    return modal('No se ha podido crear el PDF', body => body.append(h('p', null, 'Prueba con «Imprimir…» del menú de la página.')));
+  }
+  busy.remove();
+  const url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'application/pdf' });
+  const canShare = !!navigator.canShare?.({ files: [file] });
+  modal('PDF listo', (body, close) => {
+    body.append(
+      h('p', null, h('strong', null, name)),
+      h('div', { class: 'exp-actions' },
+        canShare && h('button', {
+          class: 'btn primary', type: 'button', onclick: async () => {
+            try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e?.name !== 'AbortError') console.error(e); }
+          },
+        }, icon('down'), 'Compartir o guardar en Archivos'),
+        h('a', { class: 'btn' + (canShare ? '' : ' primary'), href: url, download: name }, 'Descargar'),
+        h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Abrir')));
+  });
+  setTimeout(() => URL.revokeObjectURL(url), 10 * 60e3);
+}
