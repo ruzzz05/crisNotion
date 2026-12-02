@@ -51,21 +51,15 @@ export async function renderPdf(title, progress = () => {}) {
   return new Blob([buildPdf(pages, { width: SHEET[0], height: SHEET[1], bg: info.bg, title })], { type: 'application/pdf' });
 }
 
-/** Menu action: builds the PDF and offers to share, open or download it. */
-export async function exportPdf(title) {
-  const name = printTitle(title) + '.pdf';
-  const busy = h('div', { class: 'exp-busy', role: 'status' }, h('div', { class: 'exp-card' }, h('strong', null, 'Preparando el PDF…'), h('span', { class: 'exp-n muted' }, 'Puede tardar unos segundos')));
-  document.body.append(busy);
-  const n = busy.querySelector('.exp-n');
-  let blob;
-  try {
-    blob = await renderPdf(title, (d, t) => { n.textContent = `Hoja ${d} de ${t}`; });
-  } catch (e) {
-    console.error(e);
-    busy.remove();
-    return modal('No se ha podido crear el PDF', body => body.append(h('p', null, 'Prueba con «Imprimir…» del menú de la página.')));
-  }
-  busy.remove();
+/** A card over the app while a PDF is being made; `set(text)` changes the second line, `close()` removes it. */
+export function busyCard() {
+  const el = h('div', { class: 'exp-busy', role: 'status' }, h('div', { class: 'exp-card' }, h('strong', null, 'Preparando el PDF…'), h('span', { class: 'exp-n muted' }, 'Puede tardar unos segundos')));
+  document.body.append(el);
+  return { set: t => { el.querySelector('.exp-n').textContent = t; }, close: () => el.remove() };
+}
+
+/** The finished file: share sheet ("Guardar en Archivos"…), download or open. It must be a tap, because the share sheet only opens from one. */
+export function offerPdf(blob, name) {
   const url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'application/pdf' });
   const canShare = !!navigator.canShare?.({ files: [file] });
   modal('PDF listo', (body, close) => {
@@ -81,4 +75,19 @@ export async function exportPdf(title) {
         h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Abrir')));
   });
   setTimeout(() => URL.revokeObjectURL(url), 10 * 60e3);
+}
+
+/** Menu action: builds the PDF and offers to share, open or download it. */
+export async function exportPdf(title) {
+  const card = busyCard();
+  let blob;
+  try {
+    blob = await renderPdf(title, (d, t) => card.set(`Hoja ${d} de ${t}`));
+  } catch (e) {
+    console.error(e);
+    card.close();
+    return modal('No se ha podido crear el PDF', body => body.append(h('p', null, 'Prueba con «Imprimir…» del menú de la página.')));
+  }
+  card.close();
+  offerPdf(blob, printTitle(title) + '.pdf');
 }

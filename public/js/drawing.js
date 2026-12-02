@@ -46,6 +46,12 @@ function setPrefs(patch) {
 }
 const refreshBars = () => { for (const draw of bars) draw(); };
 
+/** Draws stored strokes onto `ctx` (1 unit = 1 canvas unit); used to save annotated PDFs. Always the light-theme inks, as on paper. */
+export function paintInk(ctx, strokes) {
+  const colors = palette(true);
+  for (const s of strokes) paint(ctx, s, colors);
+}
+
 /** The colour of a stroke: one of the named inks (which follow the theme) or any '#rrggbb'. */
 const inkOf = (c, colors) => colors[c] || cleanHex(c) || colors.ink;
 

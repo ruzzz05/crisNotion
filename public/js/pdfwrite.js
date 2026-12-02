@@ -20,7 +20,8 @@ export function breaks(total, pageH, ends = []) {
 }
 
 /**
- * pages: [{ jpeg: Uint8Array, pxW, pxH, x, y, w, h }]  (x, y, w, h in points from the top-left corner of the sheet)
+ * pages: [{ jpeg: Uint8Array, pxW, pxH, x, y, w, h, sw?, sh? }]  (x, y, w, h in points from the top-left corner of the sheet;
+ *          sw, sh: this sheet's own size when it is not the default one)
  * opts:  { width, height (points; A4 by default), bg: [r, g, b] 0..1 | null }
  * Returns the bytes of the PDF.
  */
@@ -40,9 +41,9 @@ export function buildPdf(pages, { width = 595.28, height = 841.89, bg = null, ti
   begin(3); put(`<< /Title (${safe}) /Producer (Cuaderno) >>\nendobj\n`);
   pages.forEach((p, i) => {
     begin(pageId(i));
-    put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(width)} ${num(height)}] /Resources << /XObject << /Im0 ${imageId(i)} 0 R >> >> /Contents ${contentId(i)} 0 R >>\nendobj\n`);
-    const fill = bg ? `${bg.map(num).join(' ')} rg 0 0 ${num(width)} ${num(height)} re f\n` : '';
-    const content = `${fill}q ${num(p.w)} 0 0 ${num(p.h)} ${num(p.x)} ${num(height - p.y - p.h)} cm /Im0 Do Q\n`;
+    put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(p.sw ?? width)} ${num(p.sh ?? height)}] /Resources << /XObject << /Im0 ${imageId(i)} 0 R >> >> /Contents ${contentId(i)} 0 R >>\nendobj\n`);
+    const fill = bg ? `${bg.map(num).join(' ')} rg 0 0 ${num(p.sw ?? width)} ${num(p.sh ?? height)} re f\n` : '';
+    const content = `${fill}q ${num(p.w)} 0 0 ${num(p.h)} ${num(p.x)} ${num((p.sh ?? height) - p.y - p.h)} cm /Im0 Do Q\n`;
     begin(contentId(i));
     put(`<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
     begin(imageId(i));

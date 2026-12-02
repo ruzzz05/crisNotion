@@ -361,7 +361,7 @@ input.color-hex { min-height: 32px; font-family: var(--mono); font-size: .875rem
 
 /* PDF */
 .pdf { flex: 1; min-width: 0; margin: 4px 0; border: 1px solid var(--line2); border-radius: 6px; background: var(--card); }
-.pdf-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: .875rem; font-weight: 500; }
+.pdf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; font-size: .875rem; font-weight: 500; }
 .pdf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pdf-bar { position: sticky; top: 0; z-index: 3; border-top: 1px solid var(--line); }
 .pdf-status { padding: 12px; }
@@ -658,7 +658,7 @@ html.exporting .sidebar, html.exporting .scrim, html.exporting .tabstrip, html.e
 html.exporting .pop, html.exporting .slash, html.exporting .gutter, html.exporting .blk-more, html.exporting .page-ctl, html.exporting .page-tail, html.exporting .drop-line,
 html.exporting .tbl-bar, html.exporting .cover-change, html.exporting .img-grip, html.exporting .draw-grip, html.exporting .importHere, html.exporting .photo-input,
 html.exporting .pdf-input, html.exporting .draw-bar, html.exporting .pdf-bar, html.exporting .pdf-pager, html.exporting .pdf-foot, html.exporting .side-add,
-html.exporting .note-del, html.exporting .pdf-zoom, html.exporting .exp-busy, html.exporting .toast { display: none !important; }
+html.exporting .note-del, html.exporting .pdf-zoom, html.exporting .pdf-save, html.exporting .exp-busy, html.exporting .toast { display: none !important; }
 html.exporting .content::before, html.exporting .blk::before { content: none !important; }
 html.exporting, html.exporting body, html.exporting .main, html.exporting .scroll { height: auto !important; overflow: visible !important; display: block !important; position: static !important; }
 html.exporting .app { display: block !important; height: auto !important; width: 700px !important; }

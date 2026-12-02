@@ -352,6 +352,7 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
     };
     menu(anchor, [
       { label: 'Eliminar', icon: 'trash', danger: true, fn: () => { const end = rangeEnd(page.blocks, i); for (const x of page.blocks.slice(i, end).reverse()) removeBlock(x.id); } },
+      b.t === 'pdf' && { label: 'Guardar PDF con anotaciones', icon: 'down', fn: () => import('./pdfexport.js').then(m => m.exportAnnotated(b)) },
       b.t !== 'page' && b.t !== 'pdf' && { label: 'Duplicar', icon: 'copy', fn: () => duplicate(id) },
       TEXT.has(b.t) && { label: 'Convertir en', icon: 'swap', sub: COMMANDS.filter(c => TEXT.has(c.t)).map(c => ({ label: c.label, on: b.t === c.t, fn: () => setType(id, c.t) })) },
       TEXT.has(b.t) && {

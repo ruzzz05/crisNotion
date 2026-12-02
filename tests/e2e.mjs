@@ -1175,6 +1175,24 @@ await section('save as PDF file', async () => {
   await page.evaluate(() => document.querySelector('.modal-close').click());
 });
 
+await section('annotated PDF file', async () => {
+  const b64 = await page.evaluate(async () => {
+    const S = await import('/js/store.js'), m = await import('/js/pdfexport.js');
+    const block = S.pages().flatMap(p => p.blocks || []).find(b => b.t === 'pdf');
+    if (!block) return null;
+    const blob = await m.renderAnnotatedPdf(block);
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode(...buf.subarray(i, i + 8192));
+    return btoa(s);
+  });
+  check(!!b64, 'a PDF block exists to export');
+  const bytes = Buffer.from(b64 || '', 'base64');
+  writeFileSync(join(OUT, 'anotado.pdf'), bytes);
+  const txt = bytes.toString('latin1');
+  check(txt.startsWith('%PDF-1.4') && txt.trimEnd().endsWith('%%EOF'), 'the annotated PDF is a PDF: ' + bytes.length + ' bytes');
+  check(Number(/\/Count (\d+)/.exec(txt)?.[1] || 0) === 2, 'it has every page of the original');
+});
+
 await section('tables', async () => {
   await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 2, hasTouch: false, isMobile: false });
   await page.click('.page-tail'); await sleep(80);

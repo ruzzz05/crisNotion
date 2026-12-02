@@ -12,7 +12,7 @@ import { imageBox, shrink } from './image.js';
 const MAX_PIXELS = 12e6; // keeps page canvases inside iOS memory limits (its canvas cap is ~16.7M)
 const SIDE_UNITS = 400; // a margin drawing is narrow, so it uses fewer units than a full sheet
 let lib;
-const load = () => lib ??= import('../vendor/pdfjs/pdf.min.mjs').then(m => {
+export const loadPdfjs = () => lib ??= import('../vendor/pdfjs/pdf.min.mjs').then(m => {
   m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
   return m;
 });
@@ -53,7 +53,11 @@ export function mountPdf(host, block, changed) {
     },
   });
   host.append(
-    h('div', { class: 'pdf-head' }, icon('doc'), h('span', { class: 'pdf-name' }, block.name || 'Documento PDF'), countEl, zoomEl, pager()),
+    h('div', { class: 'pdf-head' }, icon('doc'), h('span', { class: 'pdf-name' }, block.name || 'Documento PDF'), countEl, zoomEl,
+      h('button', {
+        class: 'ibtn pdf-save', type: 'button', 'aria-label': 'Guardar el PDF con tus anotaciones', title: 'Guardar el PDF con tus anotaciones',
+        onclick: () => import('./pdfexport.js').then(m => m.exportAnnotated(block)),
+      }, icon('down')), pager()),
     bar, status, pagesEl, h('div', { class: 'pdf-foot' }, pager()), sideFile);
 
   // The tools act on the sheet last touched while it is on screen; otherwise on the first sheet in view.
@@ -184,7 +188,7 @@ export function mountPdf(host, block, changed) {
     try {
       const blob = await S.getBlob(block.blob);
       if (!blob) throw new Error('missing file');
-      const pdfjs = await load();
+      const pdfjs = await loadPdfjs();
       task = pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
       const doc = await task.promise;
       if (dead) return;
