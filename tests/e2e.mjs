@@ -1257,6 +1257,23 @@ await section('tables', async () => {
   await shot('table');
 });
 
+await section('list inside a text block', async () => {
+  await page.click('.page-tail'); await sleep(80);
+  await type('Compra'); await press('Enter');
+  const before = await count('.blk');
+  await type('- '); await sleep(150);
+  const html = () => page.evaluate(() => document.activeElement.closest('.content').innerHTML);
+  check(/<ul>/.test(await html()) && await count('.blk') === before, 'typing "- " on a new line starts a list inside the same block: ' + await html());
+  await type('pan'); await press('Enter'); await type('leche'); await press('Enter'); await sleep(100);
+  check((await page.evaluate(() => document.activeElement.closest('.content').querySelectorAll('li').length)) >= 2, 'Enter keeps adding items');
+  await press('Enter'); await sleep(100); await type('fin'); await sleep(150);
+  const h2 = await html();
+  check(/<\/ul>/.test(h2) && h2.toLowerCase().indexOf('fin') > h2.indexOf('</ul>') && await count('.blk') === before, 'Enter on an empty item leaves the list, still in the same block: ' + h2);
+  await sleep(1300);
+  await page.reload(); await sleep(900);
+  check(await page.evaluate(() => [...document.querySelectorAll('.blk .content ul li')].map(l => l.textContent).join('|').toLowerCase().includes('pan|')), 'the list is still there after reloading');
+});
+
 console.log('\nERRORS:', errors.length ? '\n' + errors.join('\n') : 'none');
 await browser.close();
 server.kill();

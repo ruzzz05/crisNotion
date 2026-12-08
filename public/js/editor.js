@@ -839,6 +839,7 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
     const m = /(?:^|\s)\/([^\s/]{0,24})$/.exec(textBeforeCaret(c));
     if (!m) { slashEscaped = false; if (slash?.mode === 'type') closeSlash(); }
     else if (!slashEscaped) openSlash(m[1], { blockId: id });
+    if (b.t === 'p' && e.data === ' ' && inlineList(c)) return; // «- » on a later line of a text block starts a list inside that block
     if (b.t !== 'p') return;
     const t = c.textContent.replace(/ /g, ' ');
     if (t === '```') { c.innerHTML = ''; return setType(id, 'code'); }
@@ -859,6 +860,31 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
     first.deleteData(0, sc[0].length);
     setType(id, SHORTCUTS[sc[1]], false);
   });
+
+  /** «- », «* » or «+ » at the start of a line of a text block (not its first line) makes that line a bullet list inside the same block. */
+  function inlineList(c) {
+    const sel = getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed) return false;
+    const n = sel.anchorNode, el = n.nodeType === 1 ? n : n.parentElement;
+    if (!el || el.closest('ul, ol, code')) return false;
+    const line = el.closest('div');
+    if (!line || line === c || !c.contains(line)) return false;
+    const before = document.createRange();
+    before.selectNodeContents(line);
+    before.setEnd(sel.anchorNode, sel.anchorOffset);
+    if (!/^[-*+][ \u00a0]$/.test(before.toString())) return false;
+    const first = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode();
+    if (!first || first.length < 2) return false;
+    first.deleteData(0, 2);
+    const r = document.createRange();
+    if (line.textContent === '') { line.innerHTML = '<br>'; r.setStart(line, 0); } // an empty line keeps a <br> so the caret stays in it
+    else r.setStart(first, 0);
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+    document.execCommand('insertUnorderedList');
+    return true;
+  }
 
   // The first letter of a sentence (start of a block or line, or after . ! ?) is capitalised as you type it.
   list.addEventListener('beforeinput', e => {
