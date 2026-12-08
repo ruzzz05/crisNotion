@@ -1264,8 +1264,10 @@ await section('list inside a text block', async () => {
   await type('- '); await sleep(150);
   const html = () => page.evaluate(() => document.activeElement.closest('.content').innerHTML);
   check(/<ul>/.test(await html()) && await count('.blk') === before, 'typing "- " on a new line starts a list inside the same block: ' + await html());
+  check(await page.evaluate(() => { const li = document.activeElement.closest('.content').querySelector('li'); return getComputedStyle(li).listStyleType === '"- "' && getComputedStyle(li).fontWeight === getComputedStyle(li.closest('.content')).fontWeight; }), 'the line starts with a dash and keeps the text format');
   await type('pan'); await press('Enter'); await type('leche'); await press('Enter'); await sleep(100);
   check((await page.evaluate(() => document.activeElement.closest('.content').querySelectorAll('li').length)) >= 2, 'Enter keeps adding items');
+  await shot('dash-list');
   await press('Enter'); await sleep(100); await type('fin'); await sleep(150);
   const h2 = await html();
   check(/<\/ul>/.test(h2) && h2.toLowerCase().indexOf('fin') > h2.indexOf('</ul>') && await count('.blk') === before, 'Enter on an empty item leaves the list, still in the same block: ' + h2);
