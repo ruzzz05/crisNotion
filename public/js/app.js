@@ -2,7 +2,7 @@
 import * as S from './store.js';
 import * as T from './tabs.js';
 import { h, icon, iconBtn, app, toast, menu, modal, openForm, confirmDialog } from './ui.js';
-import { COLORS, COLOR_NAMES, VERSION, plain, tint } from './util.js';
+import { COLORS, COLOR_NAMES, VERSION, plain, tint, unwrapFont } from './util.js';
 import { norm, tableText } from './model.js';
 import { home } from './views/home.js';
 import { pageView } from './views/page.js';
@@ -14,7 +14,7 @@ import { settings } from './views/settings.js';
 import { exportItem, importFile } from './transfer.js';
 import { printPage } from './print.js';
 import { exportPdf } from './export.js';
-import { FONTS } from './theme.js';
+import { FONTS, getFont } from './theme.js';
 import { cloud } from './cloud.js';
 
 const VIEWS = {
@@ -88,7 +88,7 @@ function pageMenu(p, anchor) {
     { label: 'Abrir en una pestaña nueva', icon: 'tab', fn: () => go('page/' + p.id, { newTab: true }) },
     { label: 'Añadir una subpágina', icon: 'plus', fn: () => addPage({ bookId: p.bookId, parentId: p.id }) },
     { sep: true },
-    { label: 'Fuente', icon: 'type', sub: [['', 'La de la aplicación'], ...FONTS].map(([k, label]) => ({ label, font: k ? `var(--f-${k})` : null, on: (p.font || '') === k, fn: () => { p.font = k; S.put(p); render(); } })) },
+    { label: 'Fuente', icon: 'type', sub: [['', 'La de la aplicación'], ...FONTS].map(([k, label]) => ({ label, font: k ? `var(--f-${k})` : null, on: (p.font || '') === k, fn: () => { refont(p, p.font || getFont(), k || getFont()); p.font = k; S.put(p); render(); } })) },
     { label: 'Ancho completo', icon: 'width', on: !!p.wide, fn: () => { p.wide = !p.wide; S.put(p); render(); } },
     top && { label: 'Color en el horario', icon: 'palette', sub: COLORS.map(c => ({ label: COLOR_NAMES[c][0].toUpperCase() + COLOR_NAMES[c].slice(1), swatch: tint(c), on: p.color === c, fn: () => { p.color = c; S.put(p); chrome(); } })) },
     { label: 'Guardar como PDF', icon: 'doc', fn: () => exportPdf(p.title) },
@@ -243,6 +243,17 @@ function render({ focusTitle = false } = {}) {
   scroll.scrollTop = want;
   requestAnimationFrame(() => { if (shown === key) scroll.scrollTop = want; }); // content that settles after the first paint
   if (location.hash !== '#/' + r) history.replaceState(null, '', '#/' + r);
+}
+
+/** Changing a page's typeface moves only the text that was in the old one: pieces set by hand to another typeface keep theirs. */
+function refont(page, from, to) {
+  if (from === to) return;
+  const cut = html => unwrapFont(html, from);
+  for (const b of page.blocks || []) {
+    if (b.html) b.html = cut(b.html);
+    if (b.rows) b.rows = b.rows.map(r => r.map(cut));
+    for (const sides of Object.values(b.side || {})) for (const items of Object.values(sides)) for (const it of items) if (it.t === 'text') it.html = cut(it.html);
+  }
 }
 
 // ---------- Quick find ----------

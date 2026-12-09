@@ -1296,6 +1296,26 @@ await section('font of a piece of text', async () => {
   await sleep(1300);
   await page.reload(); await sleep(900);
   check(await page.evaluate(() => !!document.querySelector('.blk .content span[data-f="impact"]')), 'the typeface is still there after reloading');
+  // Changing the typeface of the page moves only the text that had the old one.
+  const setPageFont = async name => { await page.click('.top-more'); await sleep(150); await clickText('.pop .menu-item', 'Fuente'); await clickText('.pop .menu-item', name); await sleep(300); };
+  await setPageFont('Arial');
+  const sel = word => page.evaluate(w => {
+    const c = [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo'));
+    const t = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n;
+    while ((n = t.nextNode())) { const i = n.data.indexOf(w); if (i >= 0) { c.focus(); const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + w.length); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.dispatchEvent(new Event('selectionchange')); return true; } }
+    return false;
+  }, word);
+  const setSelFont = async name => { await sleep(250); await page.click('.fbar [aria-label="Tipografía del texto seleccionado"]'); await sleep(200); await page.evaluate(n => [...document.querySelectorAll('.menu-item')].find(e => e.textContent.trim() === n).click(), name); await sleep(200); };
+  await page.evaluate(() => { const c = [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')); c.focus(); const r = document.createRange(); r.selectNodeContents(c); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  await type(' uno dos');
+  check(await sel('uno'), 'a word to change by hand'); await setSelFont('Arial');
+  check(await sel('dos'), 'another word'); await setSelFont('Times New Roman');
+  let h3 = await page.evaluate(() => [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')).innerHTML);
+  check(h3.includes('data-f="arial"') && h3.includes('data-f="times"') && h3.includes('data-f="impact"'), 'three pieces with their own typeface: ' + h3);
+  await setPageFont('Georgia');
+  h3 = await page.evaluate(() => [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')).innerHTML);
+  check(!h3.includes('data-f="arial"') && h3.includes('data-f="times"') && h3.includes('data-f="impact"'), 'changing the page typeface only moves the text that had the old one (Arial): ' + h3);
+  check(await page.evaluate(() => { const c = [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')); return getComputedStyle(c).fontFamily.includes('Georgia') && getComputedStyle(c.querySelector('[data-f="times"]')).fontFamily.includes('Times'); }), 'it now shows in Georgia, with the other pieces unchanged');
 });
 
 console.log('\nERRORS:', errors.length ? '\n' + errors.join('\n') : 'none');

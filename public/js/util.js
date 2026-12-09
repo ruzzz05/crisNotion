@@ -22,7 +22,7 @@ export const formatBarTop = topbarBottom => Math.round(topbarBottom + 6);
 export const printTitle = t => (t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Sin título';
 
 /** App version shown in the sidebar; kept equal to package.json (see tests). */
-export const VERSION = '0.9.25';
+export const VERSION = '0.9.26';
 /** Colours a text may take: the palette plus black (data-c on a span, see sanitize). */
 export const TONES = [...COLORS, 'black'];
 /** Top edge of the touch toolbar: its bottom sits on the visible bottom (above the on-screen keyboard). */
@@ -102,6 +102,15 @@ export const FONT_KEYS = FONT_LIST.map(f => f[0]);
 
 const ALIGNS = new Set(['left', 'center', 'right', 'justify']);
 const ALLOWED = new Set(['B', 'I', 'U', 'S', 'STRONG', 'EM', 'BR', 'SPAN', 'MARK', 'STRIKE', 'FONT', 'DIV', 'CODE', 'A', 'UL', 'OL', 'LI']);
+/** The html without the spans that set typeface `key` on a piece of text (their content stays, in the page's own typeface). */
+export function unwrapFont(html, key) {
+  if (!html || !html.includes(`data-f="${key}"`)) return html;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  for (const el of [...tpl.content.querySelectorAll(`span[data-f="${key}"]`)]) el.replaceWith(...el.childNodes);
+  return tpl.innerHTML;
+}
+
 /** Keep only inline formatting; stored HTML may come from an imported backup. */
 export function sanitize(html) {
   const tpl = document.createElement('template');
