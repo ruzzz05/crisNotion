@@ -1,3 +1,9 @@
+@font-face { font-family: "Source Code Pro"; font-style: normal; font-weight: 400; font-display: swap; src: url(../vendor/fonts/source-code-pro-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url(../vendor/fonts/source-code-pro-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-style: italic; font-weight: 400; font-display: swap; src: url(../vendor/fonts/source-code-pro-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Carlito"; font-style: normal; font-weight: 400; font-display: swap; src: url(../vendor/fonts/carlito-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Carlito"; font-style: normal; font-weight: 700; font-display: swap; src: url(../vendor/fonts/carlito-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Carlito"; font-style: italic; font-weight: 400; font-display: swap; src: url(../vendor/fonts/carlito-latin-400-italic.woff2) format("woff2"); }
 /* Cuaderno — workspace layout: sidebar with a page tree, tabs, and a document column. */
 /* Themes: white unless <html data-theme> says otherwise (set in index.html before the first paint, then by js/theme.js). */
 :root {
@@ -13,10 +19,12 @@
   --side-w: 248px; --tap: 28px;
   /* Fonts to choose from (all already on the device, so they work offline). --ui is the one the app uses. */
   --f-times: "Times New Roman", Times, "Liberation Serif", serif; --f-sans: var(--sans); --f-georgia: Georgia, "Times New Roman", serif; --f-palatino: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --f-verdana: Verdana, Geneva, "DejaVu Sans", sans-serif; --f-rounded: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", var(--sans); --f-hand: "Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; --f-mono: "Courier New", Courier, monospace;
+  --f-arial: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif; --f-calibri: Calibri, Carlito, "Segoe UI", sans-serif; --f-courier: "Courier New", Courier, "Liberation Mono", monospace; --f-impact: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; --f-sourcecode: "Source Code Pro", Menlo, Consolas, monospace; --f-trebuchet: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
   --ui: var(--f-times);
   color-scheme: light;
 }
 :root[data-font="sans"] { --ui: var(--f-sans); } :root[data-font="georgia"] { --ui: var(--f-georgia); } :root[data-font="palatino"] { --ui: var(--f-palatino); } :root[data-font="verdana"] { --ui: var(--f-verdana); } :root[data-font="rounded"] { --ui: var(--f-rounded); } :root[data-font="hand"] { --ui: var(--f-hand); } :root[data-font="mono"] { --ui: var(--f-mono); }
+:root[data-font="arial"] { --ui: var(--f-arial); } :root[data-font="calibri"] { --ui: var(--f-calibri); } :root[data-font="courier"] { --ui: var(--f-courier); } :root[data-font="impact"] { --ui: var(--f-impact); } :root[data-font="sourcecode"] { --ui: var(--f-sourcecode); } :root[data-font="trebuchet"] { --ui: var(--f-trebuchet); }
 :root[data-theme="beige"] { --bg: #F5F0E6; --side: #EDE7DA; --card: #FFFDF9; --soft: #EAE3D6; }
 :root[data-theme="dark"] {
   --bg: #191919; --white: #101010; --side: #202020; --fg: rgba(255, 255, 255, .81); --fg2: rgba(255, 255, 255, .55); --fg3: rgba(255, 255, 255, .35);
@@ -212,6 +220,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 /* ---------- Page ---------- */
 .page { --pad: 96px; --width: 708px; padding-bottom: 12vh; }
 .page.wide { --width: 100%; }
+.page.font-arial { font-family: var(--f-arial); } .page.font-calibri { font-family: var(--f-calibri); } .page.font-courier { font-family: var(--f-courier); } .page.font-impact { font-family: var(--f-impact); } .page.font-sourcecode { font-family: var(--f-sourcecode); } .page.font-trebuchet { font-family: var(--f-trebuchet); }
 .page.font-serif { font-family: var(--serif); }
 .page.font-mono { font-family: var(--f-mono); }
 .page.font-times { font-family: var(--f-times); } .page.font-sans { font-family: var(--f-sans); } .page.font-georgia { font-family: var(--f-georgia); } .page.font-palatino { font-family: var(--f-palatino); } .page.font-verdana { font-family: var(--f-verdana); } .page.font-rounded { font-family: var(--f-rounded); } .page.font-hand { font-family: var(--f-hand); }
@@ -632,6 +641,23 @@ select.photo-every { width: auto; min-height: 30px; padding-top: 2px; padding-bo
 @keyframes pdf-from-next { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pdf-from-prev { from { transform: translateX(-32px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pdf-row.from-next, .pdf-row.from-prev { animation: none; } }
+
+/* Typeface of part of a text (data-f; see textFont in editor.js) */
+[data-f="times"] { font-family: var(--f-times); }
+[data-f="sans"] { font-family: var(--f-sans); }
+[data-f="georgia"] { font-family: var(--f-georgia); }
+[data-f="palatino"] { font-family: var(--f-palatino); }
+[data-f="verdana"] { font-family: var(--f-verdana); }
+[data-f="rounded"] { font-family: var(--f-rounded); }
+[data-f="hand"] { font-family: var(--f-hand); }
+[data-f="mono"] { font-family: var(--f-mono); }
+[data-f="arial"] { font-family: var(--f-arial); }
+[data-f="calibri"] { font-family: var(--f-calibri); }
+[data-f="courier"] { font-family: var(--f-courier); }
+[data-f="impact"] { font-family: var(--f-impact); }
+[data-f="sourcecode"] { font-family: var(--f-sourcecode); }
+[data-f="trebuchet"] { font-family: var(--f-trebuchet); }
+.tf-a { font-weight: 600; font-size: .95em; }
 
 /* Text colour on part of a block (palette colours follow the theme) and the bubble's colour button */
 [data-c="black"] { color: var(--c-black); } [data-c="gray"] { color: var(--c-gray); } [data-c="brown"] { color: var(--c-brown); } [data-c="orange"] { color: var(--c-orange); } [data-c="yellow"] { color: var(--c-yellow); } [data-c="green"] { color: var(--c-green); } [data-c="blue"] { color: var(--c-blue); } [data-c="purple"] { color: var(--c-purple); } [data-c="pink"] { color: var(--c-pink); } [data-c="red"] { color: var(--c-red); } [data-c="teal"] { color: var(--c-teal); } [data-c="lime"] { color: var(--c-lime); } [data-c="indigo"] { color: var(--c-indigo); } [data-c="wine"] { color: var(--c-wine); }

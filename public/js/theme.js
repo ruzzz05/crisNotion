@@ -1,6 +1,7 @@
 // Colour theme and font of the app. Both choices belong to this device (localStorage), and index.html applies
 // them before the first paint; this module keeps them applied, follows the system when asked to, and tells listeners.
 import { THEMES, resolveTheme } from './model.js';
+import { FONT_LIST } from './util.js';
 
 const KEY = 'cuaderno:theme';
 const BAR = { white: '#FFFFFF', beige: '#F5F0E6', dark: '#191919' }; // browser and status bar colour
@@ -40,7 +41,7 @@ export function onTheme(fn) {
 // ---------- Font ----------
 
 /** [key, name]. The first is the default; the stacks themselves are in app.css (--f-<key>). */
-export const FONTS = [['times', 'Times New Roman'], ['sans', 'Sin remates (la del sistema)'], ['georgia', 'Georgia'], ['palatino', 'Palatino'], ['verdana', 'Verdana'], ['rounded', 'Redondeada'], ['hand', 'Manuscrita'], ['mono', 'Máquina de escribir']];
+export const FONTS = FONT_LIST;
 const FONT_KEY = 'cuaderno:font';
 
 export function getFont() {

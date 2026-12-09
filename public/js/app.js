@@ -88,7 +88,7 @@ function pageMenu(p, anchor) {
     { label: 'Abrir en una pestaña nueva', icon: 'tab', fn: () => go('page/' + p.id, { newTab: true }) },
     { label: 'Añadir una subpágina', icon: 'plus', fn: () => addPage({ bookId: p.bookId, parentId: p.id }) },
     { sep: true },
-    { label: 'Fuente', icon: 'type', sub: [['', 'La de la aplicación'], ...FONTS].map(([k, label]) => ({ label, on: (p.font || '') === k, fn: () => { p.font = k; S.put(p); render(); } })) },
+    { label: 'Fuente', icon: 'type', sub: [['', 'La de la aplicación'], ...FONTS].map(([k, label]) => ({ label, font: k ? `var(--f-${k})` : null, on: (p.font || '') === k, fn: () => { p.font = k; S.put(p); render(); } })) },
     { label: 'Ancho completo', icon: 'width', on: !!p.wide, fn: () => { p.wide = !p.wide; S.put(p); render(); } },
     top && { label: 'Color en el horario', icon: 'palette', sub: COLORS.map(c => ({ label: COLOR_NAMES[c][0].toUpperCase() + COLOR_NAMES[c].slice(1), swatch: tint(c), on: p.color === c, fn: () => { p.color = c; S.put(p); chrome(); } })) },
     { label: 'Guardar como PDF', icon: 'doc', fn: () => exportPdf(p.title) },

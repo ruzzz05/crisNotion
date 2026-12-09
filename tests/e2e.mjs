@@ -1012,7 +1012,7 @@ await section('themes', async () => {
   check(await bg() === 'rgb(255, 255, 255)', 'back to white: ' + await bg());
   const face = sel => page.$eval(sel, e => getComputedStyle(e).fontFamily.split(',')[0].replaceAll('"', '').trim());
   check(await face('body') === 'Times New Roman' && await face('.side-item') === 'Times New Roman', 'menus and everything else use Times New Roman unless another font is chosen: ' + await face('body'));
-  check((await page.$$eval('.font-pick option', o => o.map(x => x.value))).join() === 'times,sans,georgia,palatino,verdana,rounded,hand,mono' && await page.$eval('.font-pick', e => e.value === 'times'), 'Ajustes offers several fonts for the app');
+  check((await page.$$eval('.font-pick option', o => o.map(x => x.value))).join() === 'times,sans,georgia,palatino,verdana,rounded,hand,mono,arial,calibri,courier,impact,sourcecode,trebuchet' && await page.$eval('.font-pick', e => e.value === 'times'), 'Ajustes offers several fonts for the app');
   await page.select('.font-pick', 'verdana'); await sleep(150);
   check(await face('body') === 'Verdana', 'the font of the app can be changed: ' + await face('body'));
   await page.reload({ waitUntil: 'networkidle0' });
@@ -1274,6 +1274,28 @@ await section('list inside a text block', async () => {
   await sleep(1300);
   await page.reload(); await sleep(900);
   check(await page.evaluate(() => [...document.querySelectorAll('.blk .content ul li')].map(l => l.textContent).join('|').toLowerCase().includes('pan|')), 'the list is still there after reloading');
+});
+
+await section('font of a piece of text', async () => {
+  await page.click('.page-tail'); await sleep(80);
+  await type('Hola mundo'); await sleep(100);
+  const selectWord = () => page.evaluate(() => {
+    const c = document.activeElement.closest('.content'), t = document.createTreeWalker(c, NodeFilter.SHOW_TEXT).nextNode();
+    const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, 4); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.dispatchEvent(new Event('selectionchange'));
+  });
+  await selectWord(); await sleep(250);
+  await page.click('.fbar [aria-label="Tipografía del texto seleccionado"]'); await sleep(200);
+  const items = await page.$$eval('.menu-item', els => els.map(e => [e.textContent.trim(), getComputedStyle(e.querySelector('.menu-label')).fontFamily]));
+  check(['Arial', 'Calibri', 'Courier New', 'Impact', 'Source Code Pro', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Verdana'].every(n => items.some(i => i[0] === n)), 'the menu lists the typefaces: ' + items.map(i => i[0]).join(', '));
+  check(items.find(i => i[0] === 'Impact')[1].includes('Impact') && items.find(i => i[0] === 'Courier New')[1].includes('Courier'), 'each one is shown in its own typeface');
+  await page.evaluate(() => [...document.querySelectorAll('.menu-item')].find(e => e.textContent.trim() === 'Impact').click()); await sleep(200);
+  const html = await page.evaluate(() => document.activeElement.closest('.content').innerHTML);
+  check(/<span data-f="impact">Hola<\/span> mundo/.test(html), 'only the selected word gets the typeface: ' + html);
+  check(await page.evaluate(() => getComputedStyle(document.activeElement.closest('.content').querySelector('[data-f]')).fontFamily.includes('Impact')) && await page.evaluate(() => !getComputedStyle(document.activeElement.closest('.content')).fontFamily.includes('Impact')), 'the rest of the text keeps the page typeface');
+  await sleep(1300);
+  await page.reload(); await sleep(900);
+  check(await page.evaluate(() => !!document.querySelector('.blk .content span[data-f="impact"]')), 'the typeface is still there after reloading');
 });
 
 console.log('\nERRORS:', errors.length ? '\n' + errors.join('\n') : 'none');

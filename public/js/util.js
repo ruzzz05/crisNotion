@@ -22,7 +22,7 @@ export const formatBarTop = topbarBottom => Math.round(topbarBottom + 6);
 export const printTitle = t => (t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Sin título';
 
 /** App version shown in the sidebar; kept equal to package.json (see tests). */
-export const VERSION = '0.9.24';
+export const VERSION = '0.9.25';
 /** Colours a text may take: the palette plus black (data-c on a span, see sanitize). */
 export const TONES = [...COLORS, 'black'];
 /** Top edge of the touch toolbar: its bottom sits on the visible bottom (above the on-screen keyboard). */
@@ -95,6 +95,11 @@ export function shouldCapitalize(before, ch) {
   return /^[\s¿¡"“«(]*$/.test(before) || /[.!?…]["”»)]*\s+[¿¡"“«(]*$/.test(before);
 }
 
+/** [key, name]: the typefaces to choose from. The first is the app's default; the stacks are in app.css (--f-<key>). */
+export const FONT_LIST = [['times', 'Times New Roman'], ['sans', 'Sin remates (la del sistema)'], ['georgia', 'Georgia'], ['palatino', 'Palatino'], ['verdana', 'Verdana'], ['rounded', 'Redondeada'], ['hand', 'Manuscrita'], ['mono', 'Máquina de escribir'],
+  ['arial', 'Arial'], ['calibri', 'Calibri'], ['courier', 'Courier New'], ['impact', 'Impact'], ['sourcecode', 'Source Code Pro'], ['trebuchet', 'Trebuchet MS']];
+export const FONT_KEYS = FONT_LIST.map(f => f[0]);
+
 const ALIGNS = new Set(['left', 'center', 'right', 'justify']);
 const ALLOWED = new Set(['B', 'I', 'U', 'S', 'STRONG', 'EM', 'BR', 'SPAN', 'MARK', 'STRIKE', 'FONT', 'DIV', 'CODE', 'A', 'UL', 'OL', 'LI']);
 /** Keep only inline formatting; stored HTML may come from an imported backup. */
@@ -110,6 +115,7 @@ export function sanitize(html) {
     const bg = el.style?.backgroundColor;
     const align = el.tagName === 'DIV' && ALIGNS.has(el.style?.textAlign) ? el.style.textAlign : null;
     const tone = el.tagName === 'SPAN' && TONES.includes(el.dataset?.c) ? el.dataset.c : null;
+    const face = el.tagName === 'SPAN' && FONT_KEYS.includes(el.dataset?.f) ? el.dataset.f : null;
     const href = el.tagName === 'A' ? el.getAttribute('href') : null;
     // execCommand writes bold/italic/underline as styled spans once styleWithCSS is on: keep them as real tags.
     const looks = el.tagName === 'SPAN' ? ['b', 'i', 'u', 's'].filter(k => k === 'b' ? /^(bold|[6-9]00)$/.test(el.style.fontWeight)
@@ -119,6 +125,7 @@ export function sanitize(html) {
     if (bg && bg !== 'transparent') el.style.backgroundColor = bg;
     if (align) el.style.textAlign = align;
     if (tone) el.dataset.c = tone;
+    if (face) el.dataset.f = face;
     if (href && /^(https?:|mailto:)/i.test(href)) { el.setAttribute('href', href); el.setAttribute('rel', 'noopener noreferrer'); }
     for (const k of looks) { const w = document.createElement(k); w.append(...el.childNodes); el.append(w); }
     if (looks.length && !el.attributes.length) el.replaceWith(...el.childNodes);

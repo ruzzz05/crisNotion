@@ -112,7 +112,7 @@ export function settings(root) {
   const bundle = h('input', { class: 'import-input', type: 'file', accept: 'application/json,.json', hidden: true, onchange: () => { if (bundle.files[0]) importFile(bundle.files[0]); bundle.value = ''; } });
   const theme = h('select', { class: 'theme-pick', 'aria-label': 'Tema', onchange: () => setTheme(theme.value) }, THEMES.map(t => h('option', { value: t }, THEME_NAMES[t])));
   theme.value = getTheme();
-  const font = h('select', { class: 'font-pick', 'aria-label': 'Letra', onchange: () => setFont(font.value) }, FONTS.map(([k, label]) => h('option', { value: k }, label)));
+  const font = h('select', { class: 'font-pick', 'aria-label': 'Letra', onchange: () => setFont(font.value) }, FONTS.map(([k, label]) => h('option', { value: k, style: `font-family:var(--f-${k})` }, label)));
   font.value = getFont();
   const acc = account();
   const name = h('input', { class: 'name-input', type: 'text', 'aria-label': 'Tu nombre', placeholder: 'Tu nombre', autocomplete: 'given-name', maxlength: 40, value: st.name || '', onchange: () => { S.put({ ...S.settings(), name: name.value.trim() }); } });

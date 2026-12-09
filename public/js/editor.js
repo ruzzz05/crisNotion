@@ -3,7 +3,7 @@
 // Every structural change edits `page.blocks` and then calls sync(), which reconciles the DOM by block id.
 import * as S from './store.js';
 import { h, icon, app, menu, pop, placeNear, toast } from './ui.js';
-import { COLORS, COLOR_NAMES, barTop, blocksTouchSelection, esc, pasteHtml, sanitize, shouldCapitalize, spokenText, formatBarTop } from './util.js';
+import { FONT_LIST, COLORS, COLOR_NAMES, barTop, blocksTouchSelection, esc, pasteHtml, sanitize, shouldCapitalize, spokenText, formatBarTop } from './util.js';
 import { newTable, belowIndex, filterCommands, hidden, joinRow, leaveRow, maxIndent, moveRange, normalizeRows, numbering, pdfAssets, rangeEnd, rowOf, rowSizes, splitBlock, backspaceAction } from './model.js';
 import { createHistory } from './history.js';
 import { mountDrawing } from './drawing.js';
@@ -525,6 +525,16 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
     document.execCommand('insertHTML', false, c ? '<span data-c="' + c + '">' + tmp.innerHTML + '</span>' : tmp.innerHTML);
   }
 
+  /** Puts the selected text in typeface `key` (data-f, see sanitize); '' goes back to the page's own. */
+  function textFont(key) {
+    const s = getSelection();
+    if (!s.rangeCount || s.isCollapsed) return;
+    const tmp = h('div');
+    tmp.append(s.getRangeAt(0).cloneContents());
+    for (const x of tmp.querySelectorAll('[data-f]')) x.replaceWith(...x.childNodes);
+    document.execCommand('insertHTML', false, key ? '<span data-f="' + key + '">' + tmp.innerHTML + '</span>' : tmp.innerHTML);
+  }
+
   /** Aligns the paragraph(s) of the selection or caret: justifyLeft | justifyCenter | justifyRight. */
   function align(cmd) {
     document.execCommand('styleWithCSS', false, true);
@@ -600,6 +610,11 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
       const s = getSelection(), saved = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
       const run = t => () => { if (saved) { s.removeAllRanges(); s.addRange(saved); } splitSelection(t); };
       menu(e.currentTarget, COMMANDS.filter(c => TEXT.has(c.t)).map(c => ({ label: c.label, fn: run(c.t) })));
+    }),
+    bb('Tipografía del texto seleccionado', h('span', { class: 'tf-a' }, 'Aa'), e => {
+      const s = getSelection(), saved = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
+      const run = k => () => { if (saved) { s.removeAllRanges(); s.addRange(saved); } textFont(k); };
+      menu(e.currentTarget, [{ label: 'La de la página', icon: 'x', fn: run('') }, ...FONT_LIST.map(([k, label]) => ({ label, font: `var(--f-${k})`, fn: run(k) }))]);
     }),
     bb('Color del texto', h('span', { class: 'tc-a' }, 'A'), e => {
       const s = getSelection(), saved = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;

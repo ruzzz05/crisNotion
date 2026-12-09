@@ -124,7 +124,7 @@ export function pop(anchor, build, cls = '') {
   return close;
 }
 
-/** items: [{label, icon?, danger?, on?, hint?, fn?, sub?: items}] — `sub` opens a nested list in place. */
+/** items: [{label, icon?, danger?, on?, hint?, font? (css font-family: the label is shown in it), fn?, sub?: items}] — `sub` opens a nested list in place. */
 export function menu(anchor, items) {
   pop(anchor, (el, close) => {
     const show = (list, parent) => {
@@ -135,7 +135,7 @@ export function menu(anchor, items) {
           onclick: () => { if (it.sub) { show(it.sub, list); el.reposition?.(); } else { close(); it.fn(); } },
         },
         it.swatch ? h('span', { class: 'swatch', style: it.swatch }, 'A') : it.icon && icon(it.icon),
-        h('span', { class: 'menu-label' }, it.label),
+        h('span', { class: 'menu-label', style: it.font ? `font-family:${it.font}` : null }, it.label),
         it.on && icon('check'), it.sub && icon('next')))));
     };
     show(items);

@@ -1,8 +1,8 @@
 // Network first, cache as fallback: always the latest version when online, fully usable offline.
-const CACHE = 'cuaderno-v42';
+const CACHE = 'cuaderno-v43';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/db.js', 'js/store.js', 'js/model.js', 'js/history.js', 'js/print.js', 'js/tabs.js', 'js/ui.js', 'js/util.js', 'js/parts.js', 'js/editor.js', 'js/drawing.js', 'js/sheet.js', 'js/image.js', 'js/pdf.js', 'js/table.js', 'js/export.js', 'js/pdfwrite.js', 'js/pdfexport.js', 'js/theme.js', 'js/transfer.js', 'js/board.js', 'js/widgets.js', 'js/cloud.js', 'js/synccore.js', 'js/firestore.js', 'js/firebase-config.js', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'vendor/html2canvas/html2canvas-pro.esm.js',
+  'js/app.js', 'js/db.js', 'js/store.js', 'js/model.js', 'js/history.js', 'js/print.js', 'js/tabs.js', 'js/ui.js', 'js/util.js', 'js/parts.js', 'js/editor.js', 'js/drawing.js', 'js/sheet.js', 'js/image.js', 'js/pdf.js', 'js/table.js', 'js/export.js', 'js/pdfwrite.js', 'js/pdfexport.js', 'js/theme.js', 'js/transfer.js', 'js/board.js', 'js/widgets.js', 'js/cloud.js', 'js/synccore.js', 'js/firestore.js', 'js/firebase-config.js', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'vendor/html2canvas/html2canvas-pro.esm.js', 'vendor/fonts/source-code-pro-latin-400-normal.woff2', 'vendor/fonts/source-code-pro-latin-700-normal.woff2', 'vendor/fonts/source-code-pro-latin-400-italic.woff2', 'vendor/fonts/carlito-latin-400-normal.woff2', 'vendor/fonts/carlito-latin-700-normal.woff2', 'vendor/fonts/carlito-latin-400-italic.woff2',
   'js/views/home.js', 'js/views/page.js', 'js/views/timetable.js', 'js/views/calendar.js', 'js/views/tasks.js',
   'js/views/trash.js', 'js/views/settings.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
