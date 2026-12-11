@@ -22,7 +22,7 @@ export const formatBarTop = topbarBottom => Math.round(topbarBottom + 6);
 export const printTitle = t => (t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Sin título';
 
 /** App version shown in the sidebar; kept equal to package.json (see tests). */
-export const VERSION = '0.9.26';
+export const VERSION = '0.9.27';
 /** Colours a text may take: the palette plus black (data-c on a span, see sanitize). */
 export const TONES = [...COLORS, 'black'];
 /** Top edge of the touch toolbar: its bottom sits on the visible bottom (above the on-screen keyboard). */
@@ -100,6 +100,11 @@ export const FONT_LIST = [['times', 'Times New Roman'], ['sans', 'Sin remates (l
   ['arial', 'Arial'], ['calibri', 'Calibri'], ['courier', 'Courier New'], ['impact', 'Impact'], ['sourcecode', 'Source Code Pro'], ['trebuchet', 'Trebuchet MS']];
 export const FONT_KEYS = FONT_LIST.map(f => f[0]);
 
+const FACE_OF = { arial: 'arial', calibri: 'calibri', carlito: 'calibri', 'courier new': 'courier', courier: 'courier', impact: 'impact', 'source code pro': 'sourcecode', 'trebuchet ms': 'trebuchet',
+  georgia: 'georgia', 'times new roman': 'times', times: 'times', verdana: 'verdana', 'palatino linotype': 'palatino', palatino: 'palatino', 'ui-rounded': 'rounded', 'sf pro rounded': 'rounded', noteworthy: 'hand', 'ui-sans-serif': 'sans', '-apple-system': 'sans' };
+/** The key (see FONT_LIST) of a css font-family value as the browser writes it inline, or null when it is not one of ours. */
+export const faceOfStyle = ff => FACE_OF[String(ff || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase()] || null;
+
 const ALIGNS = new Set(['left', 'center', 'right', 'justify']);
 const ALLOWED = new Set(['B', 'I', 'U', 'S', 'STRONG', 'EM', 'BR', 'SPAN', 'MARK', 'STRIKE', 'FONT', 'DIV', 'CODE', 'A', 'UL', 'OL', 'LI']);
 /** The html without the spans that set typeface `key` on a piece of text (their content stays, in the page's own typeface). */
@@ -124,7 +129,8 @@ export function sanitize(html) {
     const bg = el.style?.backgroundColor;
     const align = el.tagName === 'DIV' && ALIGNS.has(el.style?.textAlign) ? el.style.textAlign : null;
     const tone = el.tagName === 'SPAN' && TONES.includes(el.dataset?.c) ? el.dataset.c : null;
-    const face = el.tagName === 'SPAN' && FONT_KEYS.includes(el.dataset?.f) ? el.dataset.f : null;
+    // execCommand may write the typeface inline (style="font-family…") instead of data-f: it is read back as one of ours
+    const face = el.tagName === 'SPAN' ? (FONT_KEYS.includes(el.dataset?.f) ? el.dataset.f : faceOfStyle(el.style?.fontFamily)) : null;
     const href = el.tagName === 'A' ? el.getAttribute('href') : null;
     // execCommand writes bold/italic/underline as styled spans once styleWithCSS is on: keep them as real tags.
     const looks = el.tagName === 'SPAN' ? ['b', 'i', 'u', 's'].filter(k => k === 'b' ? /^(bold|[6-9]00)$/.test(el.style.fontWeight)

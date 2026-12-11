@@ -129,7 +129,7 @@ test('barTop never goes above the top of the screen', () => {
 test('VERSION is the app version and matches package.json', async () => {
   const { readFile } = await import('node:fs/promises');
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(VERSION, '0.9.26');
+  assert.equal(VERSION, '0.9.27');
   assert.equal(pkg.version, VERSION);
 });
 
@@ -171,4 +171,14 @@ test('pdfScale never goes past the pixel budget of a canvas', () => {
 
 test('pdfScale falls back to a width of 700 when the sheet has no width yet', () => {
   assert.equal(pdfScale({ pageW: 600, pageH: 800, cssW: 0, dpr: 1, maxPixels: 1e9 }), 2 * 700 / 600);
+});
+
+import { faceOfStyle } from '../public/js/util.js';
+test('faceOfStyle: reads a typeface back from an inline font-family', () => {
+  assert.equal(faceOfStyle('"Courier New", Courier, "Liberation Mono", monospace'), 'courier');
+  assert.equal(faceOfStyle('Impact, Haettenschweiler, sans-serif'), 'impact');
+  assert.equal(faceOfStyle('"Times New Roman", Times, serif'), 'times');
+  assert.equal(faceOfStyle('"Source Code Pro", Menlo, monospace'), 'sourcecode');
+  assert.equal(faceOfStyle('Comic Papyrus, cursive'), null);
+  assert.equal(faceOfStyle(''), null);
 });

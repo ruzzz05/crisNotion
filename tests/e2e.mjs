@@ -1316,6 +1316,13 @@ await section('font of a piece of text', async () => {
   h3 = await page.evaluate(() => [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')).innerHTML);
   check(!h3.includes('data-f="arial"') && h3.includes('data-f="times"') && h3.includes('data-f="impact"'), 'changing the page typeface only moves the text that had the old one (Arial): ' + h3);
   check(await page.evaluate(() => { const c = [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')); return getComputedStyle(c).fontFamily.includes('Georgia') && getComputedStyle(c.querySelector('[data-f="times"]')).fontFamily.includes('Times'); }), 'it now shows in Georgia, with the other pieces unchanged');
+  // A typeface set on a later line of a block survives going to another page and coming back.
+  await page.evaluate(() => { const c = [...document.querySelectorAll('.blk .content')].find(e => e.textContent.startsWith('Hola mundo')); c.focus(); const r = document.createRange(); r.selectNodeContents(c); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  await press('Enter'); await type('Segundo parrafo'); await sleep(150);
+  check(await sel('Segundo'), 'a word at the start of a later line'); await setSelFont('Courier New');
+  await clickText('.tree-row .tree-title', 'Física'); await sleep(500);
+  await clickText('.tree-row .tree-title', 'Matemáticas II'); await sleep(600);
+  check(await page.evaluate(() => !!document.querySelector('.blk .content span[data-f="courier"]') && !!document.querySelector('.blk .content span[data-f="impact"]')), 'typefaces set by hand are still there after going to another page and back');
 });
 
 console.log('\nERRORS:', errors.length ? '\n' + errors.join('\n') : 'none');

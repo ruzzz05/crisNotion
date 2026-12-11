@@ -3,7 +3,7 @@
 // Every structural change edits `page.blocks` and then calls sync(), which reconciles the DOM by block id.
 import * as S from './store.js';
 import { h, icon, app, menu, pop, placeNear, toast } from './ui.js';
-import { FONT_LIST, COLORS, COLOR_NAMES, barTop, blocksTouchSelection, esc, pasteHtml, sanitize, shouldCapitalize, spokenText, formatBarTop } from './util.js';
+import { FONT_LIST, faceOfStyle, COLORS, COLOR_NAMES, barTop, blocksTouchSelection, esc, pasteHtml, sanitize, shouldCapitalize, spokenText, formatBarTop } from './util.js';
 import { newTable, belowIndex, filterCommands, hidden, joinRow, leaveRow, maxIndent, moveRange, normalizeRows, numbering, pdfAssets, rangeEnd, rowOf, rowSizes, splitBlock, backspaceAction } from './model.js';
 import { createHistory } from './history.js';
 import { mountDrawing } from './drawing.js';
@@ -533,6 +533,17 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
     tmp.append(s.getRangeAt(0).cloneContents());
     for (const x of tmp.querySelectorAll('[data-f]')) x.replaceWith(...x.childNodes);
     document.execCommand('insertHTML', false, key ? '<span data-f="' + key + '">' + tmp.innerHTML + '</span>' : tmp.innerHTML);
+    // On some lines the browser turns data-f into an inline font-family: put it back, or it would be lost when the page is opened again.
+    const a = getSelection().anchorNode, host = (a?.nodeType === 1 ? a : a?.parentElement)?.closest('.content, .tbl-cell');
+    if (!host) return;
+    for (const sp of host.querySelectorAll('span[style*="font-family"]')) {
+      const k = faceOfStyle(sp.style.fontFamily);
+      if (!k) continue;
+      sp.dataset.f = k;
+      sp.style.removeProperty('font-family');
+      if (!sp.getAttribute('style')) sp.removeAttribute('style');
+    }
+    host.dispatchEvent(new InputEvent('input', { bubbles: true }));
   }
 
   /** Aligns the paragraph(s) of the selection or caret: justifyLeft | justifyCenter | justifyRight. */

@@ -1,6 +1,6 @@
 {
   "name": "cuaderno",
-  "version": "0.9.26",
+  "version": "0.9.27",
   "private": true,
   "type": "module",
   "description": "PWA de apuntes, horario y calendario para iPhone y iPad.",
