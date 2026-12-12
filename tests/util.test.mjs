@@ -129,7 +129,7 @@ test('barTop never goes above the top of the screen', () => {
 test('VERSION is the app version and matches package.json', async () => {
   const { readFile } = await import('node:fs/promises');
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(VERSION, '0.9.27');
+  assert.equal(VERSION, '0.9.28');
   assert.equal(pkg.version, VERSION);
 });
 
@@ -178,6 +178,7 @@ test('faceOfStyle: reads a typeface back from an inline font-family', () => {
   assert.equal(faceOfStyle('"Courier New", Courier, "Liberation Mono", monospace'), 'courier');
   assert.equal(faceOfStyle('Impact, Haettenschweiler, sans-serif'), 'impact');
   assert.equal(faceOfStyle('"Times New Roman", Times, serif'), 'times');
+  assert.equal(faceOfStyle('var(--f-impact)'), 'impact');
   assert.equal(faceOfStyle('"Source Code Pro", Menlo, monospace'), 'sourcecode');
   assert.equal(faceOfStyle('Comic Papyrus, cursive'), null);
   assert.equal(faceOfStyle(''), null);

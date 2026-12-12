@@ -22,7 +22,7 @@ export const formatBarTop = topbarBottom => Math.round(topbarBottom + 6);
 export const printTitle = t => (t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Sin título';
 
 /** App version shown in the sidebar; kept equal to package.json (see tests). */
-export const VERSION = '0.9.27';
+export const VERSION = '0.9.28';
 /** Colours a text may take: the palette plus black (data-c on a span, see sanitize). */
 export const TONES = [...COLORS, 'black'];
 /** Top edge of the touch toolbar: its bottom sits on the visible bottom (above the on-screen keyboard). */
@@ -103,7 +103,11 @@ export const FONT_KEYS = FONT_LIST.map(f => f[0]);
 const FACE_OF = { arial: 'arial', calibri: 'calibri', carlito: 'calibri', 'courier new': 'courier', courier: 'courier', impact: 'impact', 'source code pro': 'sourcecode', 'trebuchet ms': 'trebuchet',
   georgia: 'georgia', 'times new roman': 'times', times: 'times', verdana: 'verdana', 'palatino linotype': 'palatino', palatino: 'palatino', 'ui-rounded': 'rounded', 'sf pro rounded': 'rounded', noteworthy: 'hand', 'ui-sans-serif': 'sans', '-apple-system': 'sans' };
 /** The key (see FONT_LIST) of a css font-family value as the browser writes it inline, or null when it is not one of ours. */
-export const faceOfStyle = ff => FACE_OF[String(ff || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase()] || null;
+export const faceOfStyle = ff => {
+  const first = String(ff || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase();
+  const v = /^var\(--f-([a-z]+)\)$/.exec(String(ff || '').trim().toLowerCase());
+  return v && FONT_KEYS.includes(v[1]) ? v[1] : FACE_OF[first] || null;
+};
 
 const ALIGNS = new Set(['left', 'center', 'right', 'justify']);
 const ALLOWED = new Set(['B', 'I', 'U', 'S', 'STRONG', 'EM', 'BR', 'SPAN', 'MARK', 'STRIKE', 'FONT', 'DIV', 'CODE', 'A', 'UL', 'OL', 'LI']);

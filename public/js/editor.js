@@ -532,6 +532,22 @@ export function mountEditor(root, page, { focusTitle = false } = {}) {
     const tmp = h('div');
     tmp.append(s.getRangeAt(0).cloneContents());
     for (const x of tmp.querySelectorAll('[data-f]')) x.replaceWith(...x.childNodes);
+    const r = s.getRangeAt(0);
+    if (!tmp.querySelector('div, p, ul, ol, li, br')) {
+      // One line: wrap it ourselves, so it does not depend on how each browser (Safari) rewrites what insertHTML gets.
+      const frag = r.extractContents();
+      for (const x of frag.querySelectorAll('[data-f]')) x.replaceWith(...x.childNodes);
+      let first = null, last = null;
+      if (key) { const sp = h('span', { 'data-f': key }); sp.append(frag); r.insertNode(sp); first = last = sp;
+        const up = sp.parentElement;
+        if (up?.dataset.f && [...up.childNodes].every(n => n === sp || (n.nodeType === 3 && !n.data))) { up.dataset.f = key; sp.replaceWith(...sp.childNodes); up.normalize(); first = last = up; } }
+      else { first = frag.firstChild; last = frag.lastChild; r.insertNode(frag); }
+      const host0 = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement)?.closest('.content, .tbl-cell');
+      host0?.normalize();
+      if (first?.isConnected && last?.isConnected) { const nr = document.createRange(); nr.setStartBefore(first); nr.setEndAfter(last); s.removeAllRanges(); s.addRange(nr); }
+      host0?.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      return;
+    }
     document.execCommand('insertHTML', false, key ? '<span data-f="' + key + '">' + tmp.innerHTML + '</span>' : tmp.innerHTML);
     // On some lines the browser turns data-f into an inline font-family: put it back, or it would be lost when the page is opened again.
     const a = getSelection().anchorNode, host = (a?.nodeType === 1 ? a : a?.parentElement)?.closest('.content, .tbl-cell');
