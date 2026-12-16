@@ -76,7 +76,7 @@ export function offerPdf(blob, name) {
   modal('PDF listo', (body, close) => {
     const input = h('input', { type: 'text', class: 'exp-name', 'aria-label': 'Nombre del archivo', value: name.replace(/\.pdf$/i, ''), autocomplete: 'off', spellcheck: 'false' });
     // The name typed in the box (without .pdf) is what the file gets, whichever way it leaves the app.
-    const fileName = () => (input.value.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Documento') + '.pdf';
+    const fileName = () => (input.value.normalize('NFC').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Documento') + '.pdf';
     const dl = h('a', { class: 'btn' + (canShare ? '' : ' primary'), href: url, download: name }, 'Descargar');
     const open = h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Abrir');
     input.addEventListener('input', () => { dl.download = fileName(); });
@@ -86,7 +86,7 @@ export function offerPdf(blob, name) {
         canShare && h('button', {
           class: 'btn primary', type: 'button', onclick: async () => {
             const f = fileName();
-            try { await navigator.share({ files: [new File([blob], f, { type: 'application/pdf' })], title: f }); close(); } catch (e) { if (e?.name !== 'AbortError') console.error(e); }
+            try { await navigator.share({ files: [new File([blob], f, { type: 'application/pdf' })] }); close(); } catch (e) { if (e?.name !== 'AbortError') console.error(e); }
           },
         }, icon('down'), 'Compartir o guardar en Archivos'),
         dl, open));
