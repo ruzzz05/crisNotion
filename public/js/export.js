@@ -28,10 +28,21 @@ export async function renderPdf(title, progress = () => {}) {
     doc.documentElement.classList.add('exporting');
     doc.documentElement.dataset.theme = 'white';
     const sc = doc.querySelector('.scroll'), r = sc.getBoundingClientRect(), win = doc.defaultView;
-    const boxes = [...sc.querySelectorAll('.blocks > .blk')].map(b => b.getBoundingClientRect());
-    const heads = [...sc.querySelectorAll('.page-head, .page-cover')].map(b => b.getBoundingClientRect().bottom - r.top);
-    // A cut may fall at the bottom of a block, but never through a block (columns put blocks side by side).
-    const ends = [...boxes.map(b => b.bottom - r.top), ...heads].filter(y => !boxes.some(b => y > b.top - r.top + 1 && y < b.bottom - r.top - 1));
+    const all = [...sc.querySelectorAll('.blocks > .blk')];
+    const top = b => b.top - r.top, bot = b => b.bottom - r.top;
+    const heads = [...sc.querySelectorAll('.page-head, .page-cover')].map(b => bot(b.getBoundingClientRect()));
+    // Text blocks may be cut between two lines; every other block only at its bottom (columns put blocks side by side).
+    const lines = [], solid = [], blockEnds = [];
+    for (const b of all) {
+      const box = b.getBoundingClientRect(), c = b.querySelector(':scope .content');
+      if (!c) { solid.push(box); blockEnds.push(bot(box)); continue; }
+      const rg = doc.createRange();
+      rg.selectNodeContents(c);
+      for (const q of rg.getClientRects()) if (q.height > 1) lines.push(q);
+      blockEnds.push(bot(box));
+    }
+    const inside = (y, b) => y > top(b) + 1 && y < bot(b) - 1;
+    const ends = [...blockEnds, ...heads, ...lines.map(q => bot(q))].filter(y => !solid.some(b => inside(y, b)) && !lines.some(q => inside(y, q)));
     info = { left: r.left + win.pageXOffset, top: r.top + win.pageYOffset, width: r.width, height: Math.max(r.height, sc.scrollHeight), ends, bg: rgb(win.getComputedStyle(sc).backgroundColor) };
   };
   const base = { useCORS: true, logging: false, backgroundColor: '#ffffff', windowWidth: 1000, windowHeight: 1400, imageTimeout: 15000, onclone: prepare };
