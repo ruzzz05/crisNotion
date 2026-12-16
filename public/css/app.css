@@ -697,5 +697,8 @@ html.exporting *, html.exporting *::before, html.exporting *::after { transition
 html.exporting .tbl-wrap { overflow: visible; }
 .exp-busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 0, 0, .35); }
 .exp-card { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 20px 26px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); }
+.exp-label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--muted, inherit); }
+.exp-namebox { display: flex; align-items: center; gap: 6px; }
+.exp-name { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line, #ccc); border-radius: 8px; background: transparent; color: inherit; }
 .exp-actions { display: flex; flex-direction: column; gap: 8px; }
 .exp-actions .btn { display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }

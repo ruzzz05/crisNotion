@@ -1171,7 +1171,9 @@ await section('save as PDF file', async () => {
   check(!!(await page.$('.scroll')) && !(await page.evaluate(() => document.documentElement.classList.contains('exporting'))), 'the page on screen is left untouched');
   await page.evaluate(() => { import('./js/export.js').then(m => m.exportPdf('Tema 1: Células')); });
   await page.waitForSelector('.modal[aria-label="PDF listo"]', { timeout: 60000 });
-  check((await text('.modal')).includes('Tema 1 Células.pdf') && await count('.modal a[download]') === 1, 'the finished PDF is offered to download or share');
+  check((await page.$eval('.modal .exp-name', e => e.value)) === 'Tema 1 Células' && await count('.modal a[download]') === 1, 'the finished PDF is offered to download or share');
+  await page.$eval('.modal .exp-name', e => { e.value = 'Mi/ guion: final'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  check((await page.$eval('.modal a[download]', a => a.download)) === 'Mi guion final.pdf', 'the file name can be chosen before downloading');
   await page.evaluate(() => document.querySelector('.modal-close').click());
 });
 
